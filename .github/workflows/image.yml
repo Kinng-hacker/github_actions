@@ -1,0 +1,33 @@
+name: Docker image build
+on:
+  push: 
+    branches: 
+      - master
+
+  workflow_dispatch:
+
+jobs:
+  docker-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: checkout repo
+        uses: actions/checkout@v4
+
+      - name: build image
+        run: docker build -t hello-world:v1 .
+
+      - name: verify image
+        run: docker images
+
+      - name: run container
+        run: docker run -d --name hello-c -p 8080:80 hello-world:v1
+
+      - name: test website
+        run: |
+          sleep 5
+          curl -f http://localhost:8080
+
+      - name: remove container
+        if: always()
+        run: docker rm -f hello-c || true
